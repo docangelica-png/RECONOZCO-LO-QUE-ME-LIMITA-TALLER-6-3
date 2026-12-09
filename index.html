@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taller 6.3 – Reconozco lo que me limita</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
+
+    :root {
+      --bg-ivory: #fdfaf6;
+      --bg-pearl: #f6f1eb;
+      --wine-deep: #5e1123;
+      --terracotta: #c86446;
+      --amber-light: #e39848;
+      --teal-slate: #4f797d;
+      --teal-soft: #7da1a4;
+      --text-main: #332024;
+      --text-muted: #6c575b;
+      --card-bg: rgba(255, 255, 255, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 20% 10%, #ffffff 0%, var(--bg-ivory) 55%, var(--bg-pearl) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      padding: 2.2rem 1rem 4rem;
+    }
+
+    /* Ondas fluidas con los colores exactos de la portada del Capítulo 6 (terracota, teal azulado y destello ámbar) */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-bg svg {
+      width: 100%;
+      height: 100%;
+      opacity: 0.72;
+    }
+
+    /* Destellos flotantes */
+    .sparkles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .sparkle {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #f6c278 55%, rgba(246, 194, 120, 0) 100%);
+      box-shadow: 0 0 12px 2px rgba(227, 152, 72, 0.55);
+      animation: floatSparkle linear infinite;
+    }
+
+    @keyframes floatSparkle {
+      0% { transform: translateY(0) scale(0.65); opacity: 0; }
+      25% { opacity: 0.95; }
+      75% { opacity: 0.85; }
+      100% { transform: translateY(-135px) scale(1.2); opacity: 0; }
+    }
+
+    /* Contenedor principal */
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 790px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(79, 121, 125, 0.35);
+      border-radius: 28px;
+      padding: 2.8rem 2.5rem;
+      box-shadow:
+        0 22px 52px rgba(94, 17, 35, 0.08),
+        0 0 0 6px rgba(255, 255, 255, 0.78),
+        inset 0 0 28px rgba(125, 161, 164, 0.14);
+      animation: fadeUp 0.85s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.44rem 1.25rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(79, 121, 125, 0.14), rgba(200, 100, 70, 0.12));
+      border: 1px solid rgba(79, 121, 125, 0.42);
+      color: var(--wine-deep);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 1.1rem;
+    }
+
+    /* Ilustración animada del cuaderno con corazón y pluma escribiendo */
+    .notebook-stage {
+      width: 150px;
+      height: 120px;
+      margin: 0 auto 0.75rem;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .notebook-halo {
+      position: absolute;
+      width: 115px;
+      height: 115px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(227, 152, 72, 0.35) 0%, rgba(79, 121, 125, 0.14) 55%, transparent 75%);
+      animation: pulseHalo 3.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseHalo {
+      0%, 100% { transform: scale(0.95); opacity: 0.75; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    .pen-group {
+      transform-origin: 96px 76px;
+      animation: writeMotion 2.8s ease-in-out infinite;
+    }
+
+    @keyframes writeMotion {
+      0% { transform: translate(0px, 0px) rotate(0deg); }
+      20% { transform: translate(5px, -2px) rotate(4deg); }
+      40% { transform: translate(10px, 1px) rotate(-2deg); }
+      60% { transform: translate(3px, 4px) rotate(3deg); }
+      80% { transform: translate(8px, 6px) rotate(-3deg); }
+      100% { transform: translate(0px, 0px) rotate(0deg); }
+    }
+
+    .ink-spark {
+      animation: sparkBlink 2.8s ease-in-out infinite;
+    }
+
+    @keyframes sparkBlink {
+      0%, 100% { opacity: 0.3; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.25rem, 5vw, 3.15rem);
+      font-weight: 700;
+      color: var(--wine-deep);
+      line-height: 1.08;
+      margin-bottom: 0.45rem;
+    }
+
+    .subtitle {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.32rem;
+      color: var(--teal-slate);
+      font-weight: 600;
+      margin-bottom: 1.15rem;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin: 0.9rem auto 1.3rem;
+    }
+
+    .divider-line {
+      height: 1px;
+      width: 100px;
+      background: linear-gradient(90deg, transparent, var(--terracotta), var(--teal-slate), transparent);
+    }
+
+    .divider-star {
+      color: var(--terracotta);
+      font-size: 1rem;
+    }
+
+    /* Cuadro de Objetivo completo sin bordes cortados */
+    .objective-box {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(79, 121, 125, 0.08), rgba(200, 100, 70, 0.07));
+      border: 1.5px solid rgba(79, 121, 125, 0.38);
+      border-radius: 16px;
+      padding: 1.1rem 1.4rem;
+      text-align: left;
+      font-size: 0.97rem;
+      line-height: 1.62;
+      color: var(--text-main);
+      box-shadow: 0 6px 18px rgba(79, 121, 125, 0.07);
+    }
+
+    .objective-box strong {
+      color: var(--wine-deep);
+    }
+
+    /* Preguntas y cuadros que se iluminan al escribir */
+    .questions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.6rem;
+      margin-top: 2rem;
+    }
+
+    .question-card {
+      background: #ffffff;
+      border: 1.5px solid rgba(79, 121, 125, 0.32);
+      border-radius: 20px;
+      padding: 1.5rem 1.6rem;
+      transition: all 0.38s ease;
+      box-shadow: 0 8px 24px rgba(94, 17, 35, 0.04);
+      position: relative;
+    }
+
+    .question-card:focus-within,
+    .question-card.has-glow {
+      border-color: var(--terracotta);
+      background: linear-gradient(180deg, #ffffff 0%, #fffaf5 100%);
+      box-shadow:
+        0 12px 32px rgba(200, 100, 70, 0.18),
+        0 0 22px rgba(227, 152, 72, 0.38),
+        inset 0 0 18px rgba(227, 152, 72, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .question-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      margin-bottom: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .question-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.78rem;
+    }
+
+    .light-orb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 35% 35%, #fff6da, #e39848 58%, #c86446 100%);
+      box-shadow: 0 0 12px rgba(227, 152, 72, 0.65);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .question-card:focus-within .light-orb,
+    .question-card.has-glow .light-orb {
+      transform: scale(1.18);
+      box-shadow: 0 0 18px 4px rgba(227, 152, 72, 0.85);
+    }
+
+    .question-label {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.44rem;
+      font-weight: 700;
+      color: var(--wine-deep);
+      line-height: 1.25;
+    }
+
+    .btn-listen-single {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      background: #f5f8f8;
+      color: var(--teal-slate);
+      border: 1px solid rgba(79, 121, 125, 0.45);
+      border-radius: 999px;
+      padding: 0.4rem 0.95rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn-listen-single:hover {
+      background: var(--teal-slate);
+      color: #ffffff;
+      transform: scale(1.03);
+    }
+
+    .btn-listen-single.speaking {
+      background: var(--wine-deep);
+      color: #ffffff;
+      border-color: var(--wine-deep);
+      animation: pulseSpeak 1.2s infinite;
+    }
+
+    @keyframes pulseSpeak {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(94, 17, 35, 0.4); }
+      50% { box-shadow: 0 0 0 7px rgba(94, 17, 35, 0); }
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 106px;
+      border: 1.5px solid rgba(79, 121, 125, 0.32);
+      border-radius: 14px;
+      padding: 0.95rem 1.1rem;
+      font-family: inherit;
+      font-size: 0.97rem;
+      line-height: 1.6;
+      color: var(--text-main);
+      background: #fcfdfd;
+      resize: vertical;
+      transition: all 0.3s ease;
+    }
+
+    textarea::placeholder {
+      color: #938588;
+      font-style: italic;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--terracotta);
+      background: #ffffff;
+      box-shadow: 0 0 16px rgba(227, 152, 72, 0.28);
+    }
+
+    /* Botones inferiores */
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.9rem;
+      margin-top: 2.2rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.88rem 1.65rem;
+      border-radius: 999px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: linear-gradient(135deg, var(--wine-deep) 0%, #862138 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(94, 17, 35, 0.28);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(94, 17, 35, 0.38);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.88rem 1.55rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--teal-slate);
+      background: #ffffff;
+      color: var(--teal-slate);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--teal-slate);
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.88rem 1.25rem;
+      border-radius: 999px;
+      border: 1px solid rgba(108, 87, 91, 0.32);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--terracotta);
+      color: var(--terracotta);
+    }
+
+    .save-status {
+      text-align: center;
+      font-size: 0.83rem;
+      color: var(--teal-slate);
+      margin-top: 0.8rem;
+      min-height: 1.2em;
+      font-weight: 500;
+    }
+
+    .closing-quote {
+      margin-top: 2rem;
+      text-align: center;
+      padding-top: 1.4rem;
+      border-top: 1px solid rgba(79, 121, 125, 0.28);
+    }
+
+    .closing-quote p {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.46rem;
+      font-weight: 600;
+      color: var(--wine-deep);
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .ambient-bg, .sparkles, .actions-bar, .btn-listen-single, .save-status { display: none !important; }
+      .container { box-shadow: none; border: 1.5px solid #4f797d; max-width: 100%; padding: 1.5rem; }
+      textarea { border: 1px solid #4f797d; min-height: 90px; }
+    }
+
+    @media (max-width: 600px) {
+      .container { padding: 2rem 1.25rem; border-radius: 22px; }
+      .question-card { padding: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="ribbonTerra" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#c86446" stop-opacity="0.32" />
+          <stop offset="55%" stop-color="#e39848" stop-opacity="0.22" />
+          <stop offset="100%" stop-color="#4f797d" stop-opacity="0.28" />
+        </linearGradient>
+        <linearGradient id="ribbonTeal" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#4f797d" stop-opacity="0.34" />
+          <stop offset="55%" stop-color="#7da1a4" stop-opacity="0.22" />
+          <stop offset="100%" stop-color="#c86446" stop-opacity="0.26" />
+        </linearGradient>
+      </defs>
+      <path d="M-120,170 C240,10 540,360 960,180 C1240,60 1400,210 1560,110 L1560,240 C1360,330 1200,190 920,310 C500,490 220,140 -120,300 Z" fill="url(#ribbonTerra)" />
+      <path d="M-120,760 C260,600 600,880 1020,690 C1260,580 1420,710 1560,620 L1560,770 C1380,850 1220,720 980,820 C560,990 240,730 -120,880 Z" fill="url(#ribbonTeal)" />
+    </svg>
+  </div>
+
+  <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+
+  <main class="container">
+    <header class="header">
+      <div class="badge">✦ Capítulo 6 · Taller 6.3 ✦</div>
+
+      <div class="notebook-stage" aria-hidden="true">
+        <div class="notebook-halo"></div>
+        <svg width="140" height="114" viewBox="0 0 140 114" fill="none">
+          <!-- Cuaderno -->
+          <rect x="28" y="18" width="66" height="80" rx="8" fill="#ffffff" stroke="#5e1123" stroke-width="2" />
+          <rect x="33" y="23" width="56" height="70" rx="5" fill="#fdfaf6" stroke="#7da1a4" stroke-width="1" />
+          <!-- Espiral del cuaderno -->
+          <g stroke="#c86446" stroke-width="2.2" stroke-linecap="round">
+            <path d="M22 28 H32" />
+            <path d="M22 40 H32" />
+            <path d="M22 52 H32" />
+            <path d="M22 64 H32" />
+            <path d="M22 76 H32" />
+            <path d="M22 88 H32" />
+          </g>
+          <!-- Corazón en la hoja -->
+          <path d="M61 48 C61 42, 51 40, 51 48 C51 55, 61 61, 61 61 C61 61, 71 55, 71 48 C71 40, 61 42, 61 48 Z" fill="rgba(200, 100, 70, 0.16)" stroke="#c86446" stroke-width="1.8" stroke-linejoin="round" />
+          <!-- Líneas escritas suaves -->
+          <line x1="43" y1="71" x2="78" y2="71" stroke="#7da1a4" stroke-width="1.5" stroke-linecap="round" />
+          <line x1="43" y1="79" x2="72" y2="79" stroke="#e39848" stroke-width="1.5" stroke-linecap="round" />
+          <!-- Pluma animada escribiendo -->
+          <g class="pen-group">
+            <path d="M76 76 L112 32 C115 28, 121 33, 118 37 L82 81 L72 84 Z" fill="#5e1123" stroke="#e39848" stroke-width="1.4" />
+            <path d="M76 76 L82 81 L72 84 Z" fill="#e39848" />
+            <line x1="104" y1="41" x2="110" y2="46" stroke="#f6c278" stroke-width="1.8" />
+          </g>
+          <!-- Destello en la punta -->
+          <circle class="ink-spark" cx="70" cy="85" r="3" fill="#e39848" />
+        </svg>
+      </div>
+
+      <h1>Reconozco lo que me limita</h1>
+      <p class="subtitle">Identificar mis pensamientos, creencias y hábitos me ayuda a transformarlos.</p>
+
+      <div class="divider">
+        <span class="divider-line"></span>
+        <span class="divider-star">✦</span>
+        <span class="divider-line"></span>
+      </div>
+
+      <div class="objective-box">
+        <strong>Objetivo:</strong> Observar con honestidad los pensamientos, costumbres y creencias que aparecen frente a una dificultad para abrir espacio a nuevas formas de responder.
+      </div>
+    </header>
+
+    <section class="questions-list">
+      <div class="question-card" id="card-q1">
+        <div class="question-header">
+          <div class="question-title-wrap">
+            <span class="light-orb"></span>
+            <label class="question-label" for="q1">¿Qué pensamiento aparece cuando enfrento una dificultad?</label>
+          </div>
+          <button type="button" class="btn-listen-single" onclick="speakSingle('q1', '¿Qué pensamiento aparece cuando enfrento una dificultad?', this)">
+            🔊 Escuchar
+          </button>
+        </div>
+        <textarea id="q1" placeholder="Escribe aquí esa primera idea o frase interna que suele surgir en momentos difíciles..."></textarea>
+      </div>
+
+      <div class="question-card" id="card-q2">
+        <div class="question-header">
+          <div class="question-title-wrap">
+            <span class="light-orb"></span>
+            <label class="question-label" for="q2">¿Qué costumbre o reacción repito?</label>
+          </div>
+          <button type="button" class="btn-listen-single" onclick="speakSingle('q2', '¿Qué costumbre o reacción repito?', this)">
+            🔊 Escuchar
+          </button>
+        </div>
+        <textarea id="q2" placeholder="Describe qué sueles hacer o cómo reaccionas automáticamente ante esa situación..."></textarea>
+      </div>
+
+      <div class="question-card" id="card-q3">
+        <div class="question-header">
+          <div class="question-title-wrap">
+            <span class="light-orb"></span>
+            <label class="question-label" for="q3">¿De dónde puede venir esa creencia?</label>
+          </div>
+          <button type="button" class="btn-listen-single" onclick="speakSingle('q3', '¿De dónde puede venir esa creencia?', this)">
+            🔊 Escuchar
+          </button>
+        </div>
+        <textarea id="q3" placeholder="Reflexiona con calma sobre experiencias pasadas, aprendizajes o miedos asociados..."></textarea>
+      </div>
+
+      <div class="question-card" id="card-q4">
+        <div class="question-header">
+          <div class="question-title-wrap">
+            <span class="light-orb"></span>
+            <label class="question-label" for="q4">¿Qué podría decirme o hacer de otra manera?</label>
+          </div>
+          <button type="button" class="btn-listen-single" onclick="speakSingle('q4', '¿Qué podría decirme o hacer de otra manera?', this)">
+            🔊 Escuchar
+          </button>
+        </div>
+        <textarea id="q4" placeholder="Escribe una respuesta nueva, más compasiva, consciente y libre para ti..."></textarea>
+      </div>
+    </section>
+
+    <div class="actions-bar">
+      <button type="button" class="btn-primary" id="btnSpeakAll" onclick="speakAll()">
+        ✨ Escuchar todas mis respuestas
+      </button>
+      <button type="button" class="btn-secondary" onclick="window.print()">
+        📄 Guardar o Imprimir PDF
+      </button>
+      <button type="button" class="btn-ghost" onclick="clearResponses()">
+        Limpiar hoja
+      </button>
+    </div>
+
+    <p class="save-status" id="saveStatus"></p>
+
+    <footer class="closing-quote">
+      <div class="divider">
+        <span class="divider-line"></span>
+        <span class="divider-star">✦</span>
+        <span class="divider-line"></span>
+      </div>
+      <p>«Cuestionar lo que me limita abre el camino a nuevas posibilidades.»</p>
+    </footer>
+  </main>
+
+  <script>
+    const sparklesContainer = document.getElementById('sparkles');
+    for (let i = 0; i < 28; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'sparkle';
+      const size = Math.random() * 5 + 3;
+      sp.style.width = size + 'px';
+      sp.style.height = size + 'px';
+      sp.style.left = Math.random() * 100 + '%';
+      sp.style.top = (Math.random() * 90 + 10) + '%';
+      sp.style.animationDuration = (Math.random() * 7 + 6) + 's';
+      sp.style.animationDelay = (Math.random() * 6) + 's';
+      sparklesContainer.appendChild(sp);
+    }
+
+    const fields = ['q1', 'q2', 'q3', 'q4'];
+    const storageKey = 'taller_6_3_reconozco_lo_que_me_limita';
+    const saveStatus = document.getElementById('saveStatus');
+
+    function updateGlow(id) {
+      const textarea = document.getElementById(id);
+      const card = document.getElementById('card-' + id);
+      if (textarea.value.trim().length > 0) {
+        card.classList.add('has-glow');
+      } else {
+        card.classList.remove('has-glow');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+      fields.forEach(id => {
+        if (saved[id]) {
+          document.getElementById(id).value = saved[id];
+          updateGlow(id);
+        }
+      });
+    });
+
+    fields.forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        updateGlow(id);
+        const data = {};
+        fields.forEach(f => data[f] = document.getElementById(f).value);
+        localStorage.setItem(storageKey, JSON.stringify(data));
+        saveStatus.textContent = '✦ Tus reflexiones se guardan automáticamente en este dispositivo.';
+      });
+    });
+
+    let currentBtn = null;
+
+    function stopSpeech() {
+      window.speechSynthesis.cancel();
+      if (currentBtn) {
+        currentBtn.classList.remove('speaking');
+        currentBtn.innerHTML = currentBtn.id === 'btnSpeakAll'
+          ? '✨ Escuchar todas mis respuestas'
+          : '🔊 Escuchar';
+        currentBtn = null;
+      }
+    }
+
+    function getSpanishVoice() {
+      const voices = window.speechSynthesis.getVoices();
+      return (
+        voices.find(v => v.lang.startsWith('es') && (v.name.includes('Google') || v.name.includes('Paulina') || v.name.includes('Monica') || v.name.includes('Helena'))) ||
+        voices.find(v => v.lang.startsWith('es')) ||
+        null
+      );
+    }
+
+    function speakText(text, btn, defaultLabel) {
+      if (currentBtn === btn && window.speechSynthesis.speaking) {
+        stopSpeech();
+        return;
+      }
+      stopSpeech();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      const voice = getSpanishVoice();
+      if (voice) utterance.voice = voice;
+      utterance.lang = 'es-ES';
+      utterance.rate = 0.95;
+      utterance.pitch = 1.02;
+
+      currentBtn = btn;
+      btn.classList.add('speaking');
+      btn.innerHTML = '⏹ Detener audio';
+
+      utterance.onend = () => {
+        btn.classList.remove('speaking');
+        btn.innerHTML = defaultLabel;
+        currentBtn = null;
+      };
+
+      utterance.onerror = () => {
+        btn.classList.remove('speaking');
+        btn.innerHTML = defaultLabel;
+        currentBtn = null;
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakSingle(textareaId, questionText, btn) {
+      const answer = document.getElementById(textareaId).value.trim();
+      const textToRead = answer
+        ? `${questionText}. Tu respuesta es: ${answer}`
+        : `${questionText}. Aún no has escrito tu respuesta en este espacio.`;
+      speakText(textToRead, btn, '🔊 Escuchar');
+    }
+
+    function speakAll() {
+      const btn = document.getElementById('btnSpeakAll');
+      const a1 = document.getElementById('q1').value.trim();
+      const a2 = document.getElementById('q2').value.trim();
+      const a3 = document.getElementById('q3').value.trim();
+      const a4 = document.getElementById('q4').value.trim();
+
+      if (!a1 && !a2 && !a3 && !a4) {
+        speakText('Taller 6 punto 3: Reconozco lo que me limita. Escribe tus respuestas para poder escucharlas en voz alta.', btn, '✨ Escuchar todas mis respuestas');
+        return;
+      }
+
+      const fullScript = `Taller 6 punto 3: Reconozco lo que me limita. ¿Qué pensamiento aparece cuando enfrento una dificultad? ${a1 || 'Sin respuesta aún.'}. ¿Qué costumbre o reacción repito? ${a2 || 'Sin respuesta aún.'}. ¿De dónde puede venir esa creencia? ${a3 || 'Sin respuesta aún.'}. ¿Qué podría decirme o hacer de otra manera? ${a4 || 'Sin respuesta aún.'}. Recuerda: Cuestionar lo que me limita abre el camino a nuevas posibilidades.`;
+      speakText(fullScript, btn, '✨ Escuchar todas mis respuestas');
+    }
+
+    function clearResponses() {
+      if (confirm('¿Deseas borrar tus respuestas actuales para empezar de nuevo?')) {
+        stopSpeech();
+        fields.forEach(id => {
+          document.getElementById(id).value = '';
+          updateGlow(id);
+        });
+        localStorage.removeItem(storageKey);
+        saveStatus.textContent = '';
+      }
+    }
+
+    window.speechSynthesis.onvoiceschanged = getSpanishVoice;
+  </script>
+</body>
+</html>
